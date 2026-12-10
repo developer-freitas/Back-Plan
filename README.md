@@ -1,16 +1,15 @@
-# Backend Mastery Tracker — Roadmap Júnior de Alto Impacto
+# Backend Mastery Tracker — Go, SQL, DB Engineering & Docker
 
-Aplicação web em **React + Vite + Tailwind CSS v4 + Lucide React** para acompanhar um roadmap de estudos de backend (Docker → SQL → Database Engineering → Golang → Projeto Vitrine no GitHub).
+Aplicação web em **React + Vite + Tailwind CSS v4 + Lucide React** para acompanhar um roadmap de estudos de backend mapeado por seções reais dos cursos: Docker Mastery (Bret Fisher), SQL & PostgreSQL, Fundamentals of Database Engineering (Hussein Nasser) e Golang Backend.
 
 ## Funcionalidades
 
-- **Dark mode profissional** (estilo Linear/Vercel): fundo `#0B0F19`, cards `#111827`, destaques em `#00ADD8` (Go) e `#10B981` (concluído)
-- **Dashboard em tempo real**: progresso geral (%) com barra animada, contador de tarefas concluídas, fase atual e horas estimadas restantes
-- **Checkboxes interativos**: item riscado/opaco ao concluir, com registro da data de conclusão
-- **Filtros rápidos**: Todos, Obrigatórios (Foco Júnior), Pendentes, Concluídos e Opcionais / Pular por enquanto — além de busca por texto
-- **Anotações por tópico**: caixa de texto discreta em cada item para links de repositórios, comandos e notas rápidas
-- **Projeto Vitrine (Capstone)**: checklist de entrega para o GitHub no final da página
-- **Persistência automática em localStorage** + **Exportar / Importar progresso (JSON)** e **Resetar Tudo**
+- **Dark mode profissional** (estilo Linear/Vercel): fundo `#0B0F19`, cards `#111827`, destaques em ciano `#00ADD8` e verde `#10B981`
+- **Dashboard em tempo real**: Progresso Geral (%) com barra animada, Seções Concluídas (X / Total), Fase Atual e Horas Restantes Estimadas
+- **Itens por tipo**: Obrigatório, Concluído (pré-marcado), Opcional e Pular por enquanto — com horas estimadas por seção
+- **Filtros rápidos**: Todos, Obrigatórios, Pendentes, Concluídos e Opcionais / Pular — além de busca por texto
+- **Anotações / Links do GitHub**: campo discreto em cada item para salvar notas, links de repositórios e comandos
+- **Persistência automática em localStorage** + **Exportar JSON**, **Importar JSON** e **Resetar Progresso**
 
 ## Como rodar
 
@@ -25,8 +24,8 @@ npm run preview  # serve o build de produção localmente
 
 ```
 src/
-  App.jsx     # aplicação principal (dashboard, fases, filtros, capstone)
-  data.js     # roadmap completo (5 fases + checklist capstone)
+  App.jsx     # aplicação principal (dashboard, fases, filtros, anotações)
+  data.js     # roadmap completo por seções reais (5 fases)
   index.css   # Tailwind v4 + scrollbar/estilos base
   main.jsx    # bootstrap React
 ```
