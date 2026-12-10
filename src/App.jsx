@@ -1,40 +1,51 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   Award, BookOpen, Boxes, Check, CheckCircle2, Clock, Container, Database,
-  Download, ExternalLink, FileJson, Filter, ListChecks, Lock, NotebookPen,
-  RotateCcw, Save, Search, Server, Square, Upload, X, Zap,
+  Download, ExternalLink, FileJson, Filter, ListChecks, Lock,
+  NotebookPen, RotateCcw, Save, Search, Server, Square, Upload, X, Zap,
 } from 'lucide-react'
-import { PHASES, CAPSTONE_CHECKLIST } from './data'
+import { PHASES } from './data'
 
-const STORAGE_KEY = 'backend-mastery-tracker-v1'
+const STORAGE_KEY = 'backend-mastery-tracker-v2'
 
 const ALL_ITEMS = PHASES.flatMap((p) => p.items.map((i) => ({ ...i, phaseId: p.id })))
 const TOTAL_HOURS = ALL_ITEMS.reduce((s, i) => s + i.hours, 0)
-const TOTAL_ITEMS = ALL_ITEMS.length + CAPSTONE_CHECKLIST.length
+const TOTAL_ITEMS = ALL_ITEMS.length
+
+// Itens marcados como "Concluído" no roadmap já vêm pré-carregados
+const PRE_COMPLETED = Object.fromEntries(
+  ALL_ITEMS.filter((i) => i.type === 'done').map((i) => [i.id, { date: null, preloaded: true }])
+)
 
 const FILTERS = [
   { id: 'all', label: 'Todos', icon: ListChecks },
-  { id: 'required', label: 'Obrigatórios (Foco Júnior)', icon: Zap },
+  { id: 'required', label: 'Obrigatórios', icon: Zap },
   { id: 'pending', label: 'Pendentes', icon: Clock },
   { id: 'done', label: 'Concluídos', icon: CheckCircle2 },
-  { id: 'optional', label: 'Opcionais / Pular por enquanto', icon: Square },
+  { id: 'optional', label: 'Opcionais / Pular', icon: Square },
 ]
 
 const PHASE_ICONS = [Container, Database, Server, Boxes, GithubIcon]
+
+function defaultState() {
+  return {
+    completed: { ...PRE_COMPLETED },
+    notes: {},
+    initialized: true,
+  }
+}
 
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
     if (raw) {
       const parsed = JSON.parse(raw)
-      return {
-        completed: parsed.completed ?? {},
-        notes: parsed.notes ?? {},
-        capstone: parsed.capstone ?? {},
+      if (parsed.initialized) {
+        return { completed: parsed.completed ?? {}, notes: parsed.notes ?? {} }
       }
     }
   } catch (e) { /* dados corrompidos: recomeça limpo */ }
-  return { completed: {}, notes: {}, capstone: {} }
+  return defaultState()
 }
 
 function ProgressBar({ value, className = '' }) {
@@ -71,7 +82,7 @@ function NoteEditor({ note, onSave, onClose }) {
         value={text}
         onChange={(e) => setText(e.target.value)}
         rows={4}
-        placeholder="Anotações rápidas, links de repositórios, comandos aprendidos neste módulo… (Markdown livre. Ex: docker exec -it db psql -U postgres)"
+        placeholder="Anotações e links de GitHub deste módulo… (Ex: https://github.com/user/repo ou comandos aprendidos)"
         className="w-full resize-y rounded-md border border-[#1F2937] bg-[#111827] p-2 text-sm text-gray-200 placeholder:text-gray-500 focus:border-[#00ADD8] focus:outline-none"
       />
       <div className="mt-2 flex justify-end gap-2">
@@ -92,9 +103,16 @@ function NoteEditor({ note, onSave, onClose }) {
   )
 }
 
+const TYPE_BADGES = {
+  done: { label: 'Obrigatório', cls: 'bg-[#00ADD8]/10 text-[#00ADD8]' },
+  required: { label: 'Obrigatório', cls: 'bg-[#00ADD8]/10 text-[#00ADD8]' },
+  optional: { label: 'Opcional', cls: 'bg-purple-500/10 text-purple-400' },
+  skip: { label: 'Pular por enquanto', cls: 'bg-amber-500/10 text-amber-400' },
+}
+
 function Item({ item, state, onToggle, onNote }) {
   const done = !!state.completed[item.id]
-  const isSkip = item.type === 'skip'
+  const badge = TYPE_BADGES[item.type] ?? TYPE_BADGES.required
   const hasNote = !!state.notes[item.id]
   const [openNote, setOpenNote] = useState(false)
 
@@ -124,14 +142,8 @@ function Item({ item, state, onToggle, onNote }) {
             {item.text}
           </p>
           <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[11px]">
-            <span
-              className={`rounded-full px-2 py-0.5 font-medium ${
-                isSkip
-                  ? 'bg-amber-500/10 text-amber-400'
-                  : 'bg-[#00ADD8]/10 text-[#00ADD8]'
-              }`}
-            >
-              {isSkip ? 'Pular por enquanto' : 'Obrigatório'}
+            <span className={`rounded-full px-2 py-0.5 font-medium ${badge.cls}`}>
+              {badge.label}
             </span>
             <span className="flex items-center gap-1 text-gray-500">
               <Clock size={11} /> {item.hours > 0 ? `${item.hours}h estimadas` : '0h'}
@@ -153,7 +165,7 @@ function Item({ item, state, onToggle, onNote }) {
           {!openNote && hasNote && (
             <div className="mt-2 rounded-md border border-[#1F2937] bg-[#111827] p-2">
               <div className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-[#00ADD8]">
-                <NotebookPen size={10} /> Anotação
+                <NotebookPen size={10} /> Anotações / Links do GitHub
               </div>
               <p className="mt-1 whitespace-pre-wrap break-words text-xs text-gray-400">
                 {state.notes[item.id]}
@@ -164,8 +176,8 @@ function Item({ item, state, onToggle, onNote }) {
 
         <button
           onClick={() => setOpenNote((o) => !o)}
-          title="Anotações"
-          aria-label="Anotações deste tópico"
+          title="Anotações / Links do GitHub"
+          aria-label="Anotações e links deste tópico"
           className={`shrink-0 rounded-md p-1.5 transition-colors ${
             hasNote || openNote
               ? 'text-[#00ADD8]'
@@ -187,7 +199,7 @@ export default function App() {
   const fileRef = useRef(null)
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state))
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...state, initialized: true }))
   }, [state])
 
   useEffect(() => {
@@ -204,8 +216,6 @@ export default function App() {
       return { ...s, completed }
     })
 
-  const toggleCapstone = (id) => toggle(id)
-
   const saveNote = (id, text) =>
     setState((s) => {
       const notes = { ...s.notes }
@@ -215,7 +225,7 @@ export default function App() {
     })
 
   const exportProgress = () => {
-    const blob = new Blob([JSON.stringify({ ...state, exportedAt: new Date().toISOString(), version: 1 }, null, 2)], {
+    const blob = new Blob([JSON.stringify({ ...state, exportedAt: new Date().toISOString(), version: 2 }, null, 2)], {
       type: 'application/json',
     })
     const url = URL.createObjectURL(blob)
@@ -235,7 +245,6 @@ export default function App() {
         setState({
           completed: data.completed ?? {},
           notes: data.notes ?? {},
-          capstone: data.capstone ?? {},
         })
         setToast('Progresso importado com sucesso.')
       } catch {
@@ -245,26 +254,23 @@ export default function App() {
     reader.readAsText(file)
   }
 
-  const resetAll = () => {
-    if (window.confirm('Tem certeza? Isso apaga TODO o progresso, anotações e o checklist do capstone. A ação não pode ser desfeita.')) {
-      setState({ completed: {}, notes: {}, capstone: {} })
-      setToast('Tudo resetado. Recomeçando do zero!')
+  const resetProgress = () => {
+    if (window.confirm('Tem certeza? Isso apaga TODO o progresso e as anotações (volta ao estado inicial do roadmap).')) {
+      setState(defaultState())
+      setToast('Progresso resetado aos valores iniciais do roadmap.')
     }
   }
 
   const stats = useMemo(() => {
-    const allIds = ALL_ITEMS.map((i) => i.id)
-    const capIds = CAPSTONE_CHECKLIST.map((c) => c.id)
-    const doneCount =
-      allIds.filter((id) => state.completed[id]).length +
-      capIds.filter((id) => state.completed[id]).length
+    const doneCount = ALL_ITEMS.filter((i) => state.completed[i.id]).length
     const overall = TOTAL_ITEMS ? (doneCount / TOTAL_ITEMS) * 100 : 0
     const remainingHours = ALL_ITEMS
       .filter((i) => !state.completed[i.id])
       .reduce((s, i) => s + i.hours, 0)
     let currentPhase = 'Roadmap concluído!'
     for (const phase of PHASES) {
-      if (phase.items.some((i) => i.type === 'required' && !state.completed[i.id])) {
+      const inScope = phase.items.filter((i) => i.type === 'required' || i.type === 'done')
+      if (inScope.some((i) => !state.completed[i.id])) {
         currentPhase = phase.title
         break
       }
@@ -274,12 +280,11 @@ export default function App() {
 
   const matchesFilter = (item) => {
     const done = !!state.completed[item.id]
-    const isSkip = item.type === 'skip'
     switch (filter) {
-      case 'required': return !isSkip
+      case 'required': return item.type === 'required' || item.type === 'done'
       case 'pending': return !done
       case 'done': return done
-      case 'optional': return isSkip
+      case 'optional': return item.type === 'optional' || item.type === 'skip'
       default: return true
     }
   }
@@ -290,23 +295,14 @@ export default function App() {
         matchesFilter(i) &&
         (!search || i.text.toLowerCase().includes(search.toLowerCase()))
     )
-    const required = phase.items.filter((i) => i.type === 'required')
-    const doneRequired = required.filter((i) => state.completed[i.id]).length
-    const progress = required.length ? (doneRequired / required.length) * 100 : 0
+    const inScope = phase.items.filter((i) => i.type === 'required' || i.type === 'done')
+    const doneInScope = inScope.filter((i) => state.completed[i.id]).length
+    const progress = inScope.length ? (doneInScope / inScope.length) * 100 : 0
     const doneHours = phase.items
       .filter((i) => state.completed[i.id])
       .reduce((s, i) => s + i.hours, 0)
-    return { ...phase, items, progress, doneRequired, requiredCount: required.length, doneHours, Icon: PHASE_ICONS[idx] }
+    return { ...phase, items, progress, doneInScope, inScopeCount: inScope.length, doneHours, Icon: PHASE_ICONS[idx] }
   })
-
-  const visiblePhases = phaseData.filter((p) =>
-    filter === 'all' && search
-      ? p.items.length > 0
-      : filter === 'all' || p.items.length > 0
-  )
-
-  const capDone = CAPSTONE_CHECKLIST.filter((c) => state.completed[c.id]).length
-  const capProgress = (capDone / CAPSTONE_CHECKLIST.length) * 100
 
   return (
     <div className="min-h-screen bg-[#0B0F19] text-gray-100">
@@ -320,7 +316,7 @@ export default function App() {
               </span>
               Backend Mastery Tracker
               <span className="hidden rounded-full bg-[#00ADD8]/10 px-2 py-0.5 text-[10px] font-medium text-[#00ADD8] md:inline">
-                Roadmap Júnior de Alto Impacto
+                Go, SQL, DB Engineering & Docker
               </span>
             </h1>
             <p className="mt-0.5 text-xs text-gray-500">
@@ -332,13 +328,13 @@ export default function App() {
               onClick={exportProgress}
               className="flex items-center gap-1.5 rounded-lg border border-[#1F2937] bg-[#111827] px-3 py-2 text-xs font-medium text-gray-300 hover:border-[#00ADD8] hover:text-[#00ADD8]"
             >
-              <Download size={14} /> Exportar
+              <Download size={14} /> Exportar JSON
             </button>
             <button
               onClick={() => fileRef.current?.click()}
               className="flex items-center gap-1.5 rounded-lg border border-[#1F2937] bg-[#111827] px-3 py-2 text-xs font-medium text-gray-300 hover:border-[#00ADD8] hover:text-[#00ADD8]"
             >
-              <Upload size={14} /> Importar
+              <Upload size={14} /> Importar JSON
             </button>
             <input
               ref={fileRef}
@@ -351,10 +347,10 @@ export default function App() {
               }}
             />
             <button
-              onClick={resetAll}
+              onClick={resetProgress}
               className="flex items-center gap-1.5 rounded-lg border border-red-900/60 bg-[#111827] px-3 py-2 text-xs font-medium text-red-400 hover:border-red-500 hover:text-red-300"
             >
-              <RotateCcw size={14} /> Resetar Tudo
+              <RotateCcw size={14} /> Resetar Progresso
             </button>
           </div>
         </div>
@@ -370,13 +366,13 @@ export default function App() {
             </div>
             <ProgressBar value={stats.overall} className="mt-2" />
           </StatCard>
-          <StatCard icon={CheckCircle2} label="Tarefas Concluídas" accent="#10B981">
+          <StatCard icon={CheckCircle2} label="Seções Concluídas" accent="#10B981">
             <div className="flex items-baseline gap-1">
               <span className="text-2xl font-bold text-emerald-400">{stats.doneCount}</span>
-              <span className="text-sm text-gray-400">/ {TOTAL_ITEMS} tópicos</span>
+              <span className="text-sm text-gray-400">/ {TOTAL_ITEMS}</span>
             </div>
             <p className="mt-1 text-[11px] text-gray-500">
-              {TOTAL_ITEMS - stats.doneCount} restantes no roadmap completo
+              {TOTAL_ITEMS - stats.doneCount} seções restantes
             </p>
           </StatCard>
           <StatCard icon={BookOpen} label="Fase Atual">
@@ -384,7 +380,7 @@ export default function App() {
               {stats.currentPhase}
             </p>
           </StatCard>
-          <StatCard icon={Clock} label="Horas Estimadas Restantes" accent="#10B981">
+          <StatCard icon={Clock} label="Horas Restantes Estimadas" accent="#10B981">
             <div className="flex items-baseline gap-1">
               <span className="text-2xl font-bold text-emerald-400">{stats.remainingHours.toFixed(1)}</span>
               <span className="text-sm text-gray-400">h</span>
@@ -417,7 +413,7 @@ export default function App() {
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Buscar tópico…"
+              placeholder="Buscar seção…"
               className="w-full rounded-lg border border-[#1F2937] bg-[#111827] py-2 pl-9 pr-3 text-sm text-gray-200 placeholder:text-gray-500 focus:border-[#00ADD8] focus:outline-none"
             />
           </div>
@@ -425,7 +421,7 @@ export default function App() {
 
         {/* Fases */}
         <div className="mt-6 space-y-6">
-          {visiblePhases.map((phase) => (
+          {phaseData.map((phase) => (
             <section
               key={phase.id}
               className="overflow-hidden rounded-2xl border border-[#1F2937] bg-[#111827] shadow-lg shadow-black/20"
@@ -440,7 +436,7 @@ export default function App() {
                     <p className="mt-0.5 flex items-center gap-2 text-[11px] text-gray-500">
                       <span>Meta: {phase.goal}</span>
                       <span className="text-gray-700">•</span>
-                      <span>{phase.doneRequired}/{phase.requiredCount} obrigatórios</span>
+                      <span>{phase.doneInScope}/{phase.inScopeCount} em foco</span>
                       {phase.doneHours > 0 && (
                         <>
                           <span className="text-gray-700">•</span>
@@ -460,7 +456,7 @@ export default function App() {
               <div className="space-y-2 p-4">
                 {phase.items.length === 0 ? (
                   <p className="py-4 text-center text-xs text-gray-600">
-                    Nenhum tópico nesta fase corresponde ao filtro atual.
+                    Nenhuma seção nesta fase corresponde ao filtro atual.
                   </p>
                 ) : (
                   phase.items.map((item) => (
@@ -478,65 +474,28 @@ export default function App() {
           ))}
         </div>
 
-        {/* Capstone */}
+        {/* Fase 5 destaque */}
         <section className="mt-8 overflow-hidden rounded-2xl border border-[#10B981]/40 bg-gradient-to-b from-[#111827] to-[#0B0F19] shadow-xl shadow-emerald-950/20">
-          <div className="flex flex-col gap-3 border-b border-[#1F2937] p-5 md:flex-row md:items-center md:justify-between">
-            <div className="flex items-center gap-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#10B981]/10 text-[#10B981]">
-                <Award size={20} />
-              </span>
-              <div>
-                <h2 className="flex items-center gap-2 text-sm font-bold md:text-base">
-                  Projeto Vitrine (Capstone)
-                  <span className="rounded-full bg-[#10B981]/10 px-2 py-0.5 text-[10px] font-medium text-[#10B981]">
-                    Checklist de entrega para o GitHub
-                  </span>
-                </h2>
-                <p className="mt-0.5 text-[11px] text-gray-500">
-                  {capDone}/{CAPSTONE_CHECKLIST.length} itens de entrega verificados
-                </p>
-              </div>
+          <div className="flex items-center gap-3 border-b border-[#1F2937] p-5">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#10B981]/10 text-[#10B981]">
+              <Award size={20} />
+            </span>
+            <div>
+              <h2 className="flex items-center gap-2 text-sm font-bold md:text-base">
+                Projeto Vitrine no GitHub
+                <span className="rounded-full bg-[#10B981]/10 px-2 py-0.5 text-[10px] font-medium text-[#10B981]">
+                  Portfólio de Contratação
+                </span>
+              </h2>
+              <p className="mt-0.5 text-[11px] text-gray-500">
+                API completa em Go + PostgreSQL rodando via docker compose up, com CI no GitHub Actions
+              </p>
             </div>
-            <div className="flex items-center gap-3 md:w-48">
-              <ProgressBar value={capProgress} />
-              <span className="w-10 text-right text-xs font-semibold text-[#10B981]">
-                {capProgress.toFixed(0)}%
-              </span>
-            </div>
-          </div>
-          <div className="grid gap-2 p-5 md:grid-cols-2">
-            {CAPSTONE_CHECKLIST.map((c) => {
-              const done = !!state.completed[c.id]
-              return (
-                <button
-                  key={c.id}
-                  onClick={() => toggleCapstone(c.id)}
-                  className={`flex items-start gap-3 rounded-lg border p-3 text-left transition-all ${
-                    done
-                      ? 'border-[#10B981]/50 bg-emerald-950/25'
-                      : 'border-[#1F2937] bg-[#111827] hover:border-[#10B981]/40'
-                  }`}
-                >
-                  <span
-                    className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded border transition-all ${
-                      done
-                        ? 'border-[#10B981] bg-[#10B981] text-[#0B0F19]'
-                        : 'border-gray-600 hover:border-[#10B981]'
-                    }`}
-                  >
-                    {done && <Check size={14} strokeWidth={3} />}
-                  </span>
-                  <span className={`text-sm leading-relaxed ${done ? 'text-gray-500 line-through' : 'text-gray-200'}`}>
-                    {c.text}
-                  </span>
-                </button>
-              )
-            })}
+            <ExternalLink size={14} className="ml-auto shrink-0 text-gray-600" />
           </div>
           <div className="flex items-center gap-2 border-t border-[#1F2937] px-5 py-3 text-[11px] text-gray-500">
             <GithubIcon size={13} />
-            Dica: repositório público com commits frequentes vale mais que um projeto gigante abandonado.
-            <ExternalLink size={11} className="ml-auto shrink-0" />
+            Dica: commits frequentes no repositório público valem mais que um projeto gigante abandonado.
           </div>
         </section>
 
