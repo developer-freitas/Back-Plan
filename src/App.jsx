@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   Award, BookOpen, Boxes, Check, CheckCircle2, Clock, Container, Database,
   Download, ExternalLink, FileJson, Filter, ListChecks, Lock,
-  MemoryStick, NotebookPen, RotateCcw, Save, Search, Server, Square, Upload, X, Zap,
+  NotebookPen, RotateCcw, Save, Search, Server, Square, Upload, X, Zap,
 } from 'lucide-react'
 import { PHASES } from './data'
 
@@ -17,6 +17,20 @@ const PRE_COMPLETED = Object.fromEntries(
   ALL_ITEMS.filter((i) => i.type === 'done').map((i) => [i.id, { date: null, preloaded: true }])
 )
 
+// Normaliza o formato v2 ({ id: { date } }), aceitando também valores legados
+// (booleanos ou strings) para que imports antigos continuem funcionando.
+function normalizeCompleted(raw) {
+  const out = {}
+  if (!raw || typeof raw !== 'object') return out
+  for (const [id, val] of Object.entries(raw)) {
+    if (!val) continue
+    if (typeof val === 'string') out[id] = { date: val }
+    else if (typeof val === 'boolean') out[id] = { date: null }
+    else out[id] = { date: val.date ?? null }
+  }
+  return out
+}
+
 const FILTERS = [
   { id: 'all', label: 'Todos', icon: ListChecks },
   { id: 'required', label: 'Obrigatórios', icon: Zap },
@@ -25,7 +39,7 @@ const FILTERS = [
   { id: 'optional', label: 'Opcionais / Pular', icon: Square },
 ]
 
-const PHASE_ICONS = [Container, Database, Server, Boxes, GithubIcon, MemoryStick]
+const PHASE_ICONS = [Container, Database, Server, Boxes, GithubIcon]
 
 function defaultState() {
   return {
@@ -41,7 +55,7 @@ function loadState() {
     if (raw) {
       const parsed = JSON.parse(raw)
       if (parsed.initialized) {
-        return { completed: parsed.completed ?? {}, notes: parsed.notes ?? {} }
+        return { completed: normalizeCompleted(parsed.completed), notes: parsed.notes ?? {} }
       }
     }
   } catch (e) { /* dados corrompidos: recomeça limpo */ }
@@ -243,7 +257,7 @@ export default function App() {
       try {
         const data = JSON.parse(reader.result)
         setState({
-          completed: data.completed ?? {},
+          completed: normalizeCompleted(data.completed),
           notes: data.notes ?? {},
         })
         setToast('Progresso importado com sucesso.')
@@ -316,7 +330,7 @@ export default function App() {
               </span>
               Backend Mastery Tracker
               <span className="hidden rounded-full bg-[#00ADD8]/10 px-2 py-0.5 text-[10px] font-medium text-[#00ADD8] md:inline">
-                Go, SQL, DB Engineering, Docker & Redis
+                Go, SQL, DB Engineering, Redis & Docker
               </span>
             </h1>
             <p className="mt-0.5 text-xs text-gray-500">
@@ -386,7 +400,7 @@ export default function App() {
               <span className="text-sm text-gray-400">h</span>
             </div>
             <p className="mt-1 text-[11px] text-gray-500">
-              de {TOTAL_HOURS}h de estudo planejadas
+              de {TOTAL_HOURS.toFixed(1)}h de estudo planejadas
             </p>
           </StatCard>
         </section>
@@ -433,6 +447,9 @@ export default function App() {
                   </span>
                   <div>
                     <h2 className="text-sm font-bold leading-snug md:text-base">{phase.title}</h2>
+                    {phase.note && (
+                      <p className="mt-0.5 text-[11px] font-medium text-[#10B981]/80">{phase.note}</p>
+                    )}
                     <p className="mt-0.5 flex items-center gap-2 text-[11px] text-gray-500">
                       <span>Meta: {phase.goal}</span>
                       <span className="text-gray-700">•</span>
@@ -440,7 +457,7 @@ export default function App() {
                       {phase.doneHours > 0 && (
                         <>
                           <span className="text-gray-700">•</span>
-                          <span className="text-emerald-400">{phase.doneHours}h concluídas</span>
+                          <span className="text-emerald-400">{phase.doneHours.toFixed(1)}h concluídas</span>
                         </>
                       )}
                     </p>
@@ -488,7 +505,8 @@ export default function App() {
                 </span>
               </h2>
               <p className="mt-0.5 text-[11px] text-gray-500">
-                API completa em Go + PostgreSQL rodando via docker compose up, com CI no GitHub Actions
+                API completa em Go + PostgreSQL + Redis rodando via docker compose up — cache, rate
+                limiting, lock distribuído, benchmarks EXPLAIN ANALYZE e CI no GitHub Actions
               </p>
             </div>
             <ExternalLink size={14} className="ml-auto shrink-0 text-gray-600" />
