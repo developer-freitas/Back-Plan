@@ -1,4 +1,4 @@
-// Backend Mastery Tracker — Go, SQL, DB Engineering & Docker
+// Backend Mastery Tracker — Go, SQL, DB Engineering, Docker & Redis
 // Conteúdo exato pré-carregado, mapeado por seções reais dos cursos.
 // type: 'done' (concluído), 'required' (obrigatório), 'optional' (opcional), 'skip' (pular)
 
@@ -72,6 +72,21 @@ export const PHASES = [
       { id: 'f5i1', text: 'Criar API completa em Go + PostgreSQL rodando 100% via docker compose up com controle de concorrência real', hours: 4.0, type: 'required' },
       { id: 'f5i2', text: 'Documentar no README.md benchmarks reais com EXPLAIN ANALYZE (antes e depois dos índices)', hours: 3.0, type: 'required' },
       { id: 'f5i3', text: 'Configurar CI no GitHub Actions com testes automatizados passando e publicar no LinkedIn/GitHub', hours: 3.0, type: 'required' },
+    ],
+  },
+  {
+    id: 'fase-6',
+    title: 'FASE 6: Redis — Cache, Mensageria e Concorrência Distribuída',
+    goal: '~9.9h',
+    items: [
+      { id: 'f6i1', text: 'Redis Seções 1, 2 e 4: Fundamentos, Comandos de Leitura/Escrita, TTL e Setup', hours: 1.3, type: 'required' },
+      { id: 'f6i2', text: 'Redis Seções 5, 6, 7 e 8: Hashes, Gotchas, Design Patterns de Cache e Pipelining', hours: 2.2, type: 'required' },
+      { id: 'f6i3', text: 'Redis Seções 9, 11 e 15: Sets, Sorted Sets (Rankings/Rate Limit) e Lists', hours: 1.8, type: 'required' },
+      { id: 'f6i4', text: 'Redis Seção 13: From Relational Data to Redis (Integração Postgres + Cache)', hours: 1.0, type: 'required' },
+      { id: 'f6i5', text: 'Redis Seções 17 e 18: Lua Scripting & Concurrency Issues (Locks Distribuídos e Race Conditions)', hours: 2.6, type: 'required' },
+      { id: 'f6i6', text: 'Redis Seção 21: Service Communication with Streams (Mensageria Assíncrona)', hours: 1.0, type: 'required' },
+      { id: 'f6i7', text: 'Redis Seções 3, 10, 12, 16, 19 e 20: Prática E-Commerce e RediSearch (Traduzir conceitos para go-redis)', hours: 4.8, type: 'optional' },
+      { id: 'f6i8', text: 'Redis Seções 14 (HyperLogLog) e 22 (Bonus)', hours: 0, type: 'skip' },
     ],
   },
 ]

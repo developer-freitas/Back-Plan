@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   Award, BookOpen, Boxes, Check, CheckCircle2, Clock, Container, Database,
   Download, ExternalLink, FileJson, Filter, ListChecks, Lock,
-  NotebookPen, RotateCcw, Save, Search, Server, Square, Upload, X, Zap,
+  MemoryStick, NotebookPen, RotateCcw, Save, Search, Server, Square, Upload, X, Zap,
 } from 'lucide-react'
 import { PHASES } from './data'
 
@@ -25,7 +25,7 @@ const FILTERS = [
   { id: 'optional', label: 'Opcionais / Pular', icon: Square },
 ]
 
-const PHASE_ICONS = [Container, Database, Server, Boxes, GithubIcon]
+const PHASE_ICONS = [Container, Database, Server, Boxes, GithubIcon, MemoryStick]
 
 function defaultState() {
   return {
@@ -181,7 +181,7 @@ function Item({ item, state, onToggle, onNote }) {
           className={`shrink-0 rounded-md p-1.5 transition-colors ${
             hasNote || openNote
               ? 'text-[#00ADD8]'
-              : 'text-gray-600 opacity-0 group-hover:opacity-100 hover:text-[#00ADD8]'
+              : 'text-gray-600 opacity-0 group-hover:opacity-100 hover:text-[#00ADD8]"
           }`}
         >
           <NotebookPen size={15} />
@@ -316,7 +316,7 @@ export default function App() {
               </span>
               Backend Mastery Tracker
               <span className="hidden rounded-full bg-[#00ADD8]/10 px-2 py-0.5 text-[10px] font-medium text-[#00ADD8] md:inline">
-                Go, SQL, DB Engineering & Docker
+                Go, SQL, DB Engineering, Docker & Redis
               </span>
             </h1>
             <p className="mt-0.5 text-xs text-gray-500">
