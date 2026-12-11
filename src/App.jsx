@@ -181,7 +181,7 @@ function Item({ item, state, onToggle, onNote }) {
           className={`shrink-0 rounded-md p-1.5 transition-colors ${
             hasNote || openNote
               ? 'text-[#00ADD8]'
-              : 'text-gray-600 opacity-0 group-hover:opacity-100 hover:text-[#00ADD8]"
+              : 'text-gray-600 opacity-0 group-hover:opacity-100 hover:text-[#00ADD8]'
           }`}
         >
           <NotebookPen size={15} />
