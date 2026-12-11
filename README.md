@@ -1,37 +1,47 @@
-# Backend Mastery Tracker — Go, SQL, DB Engineering & Docker
+# Backend Mastery Tracker — Go, SQL, DB Engineering, Redis & Docker
 
-Aplicação web em **React + Vite + Tailwind CSS v4 + Lucide React** para acompanhar um roadmap de estudos de backend mapeado por seções reais dos cursos: Docker Mastery (Bret Fisher), SQL & PostgreSQL, Fundamentals of Database Engineering (Hussein Nasser) e Golang Backend.
+Aplicação web em **React 19 + Vite + Tailwind CSS v4** para acompanhar um roadmap de estudos backend júnior de alto impacto, com tema dark mode profissional, persistência automática no `localStorage` e exportação/importação de progresso em JSON.
+
+## Roadmap (estrutura v2 — 5 fases)
+
+| Fase | Conteúdo | Carga |
+| --- | --- | --- |
+| FASE 1 | Docker Mastery — Base de Ambiente (Bret Fisher) | ~6.8h |
+| FASE 2 | SQL & PostgreSQL — Prática com Volume de Dados (Stephen Grider) | ~17.2h |
+| FASE 3 | Fundamentals of Database Engineering (Hussein Nasser) | ~20.0h |
+| FASE 4 | Golang Backend + Redis Cache/Concorrência + Fechamento Docker | ~41.9h |
+| FASE 5 | Projeto Vitrine Completo — Go + PostgreSQL + Redis + Docker | ~10.0h |
+
+A FASE 4 segue a ordem lógica: **1º** código Go + Postgres → **2º** camada Redis (cache, locks distribuídos, mensageria) → **3º** empacotamento final Docker & CI.
 
 ## Funcionalidades
 
-- **Dark mode profissional** (estilo Linear/Vercel): fundo `#0B0F19`, cards `#111827`, destaques em ciano `#00ADD8` e verde `#10B981`
-- **Dashboard em tempo real**: Progresso Geral (%) com barra animada, Seções Concluídas (X / Total), Fase Atual e Horas Restantes Estimadas
-- **Itens por tipo**: Obrigatório, Concluído (pré-marcado), Opcional e Pular por enquanto — com horas estimadas por seção
-- **Filtros rápidos**: Todos, Obrigatórios, Pendentes, Concluídos e Opcionais / Pular — além de busca por texto
-- **Anotações / Links do GitHub**: campo discreto em cada item para salvar notas, links de repositórios e comandos
-- **Persistência automática em localStorage** + **Exportar JSON**, **Importar JSON** e **Resetar Progresso**
+- **Dashboard superior** com 4 cards: Progresso Geral (% + barra), Seções Concluídas (X / Total), Fase Atual e Horas Restantes Estimadas.
+- **Filtros**: Todos, Obrigatórios, Pendentes, Concluídos e Opcionais / Pular, além de busca por texto.
+- **Checkboxes interativos** por item, preservando os IDs do roadmap (`f1i1` … `f5i3`).
+- **Anotações / Links do GitHub** expansíveis por item, com botão discreto.
+- **Datas de conclusão** registradas automaticamente ao marcar um item.
+- **Exportar / Importar JSON** no formato `{ completed: { id: { date } }, notes: {}, version: 2 }`.
+- **Resetar Progresso** volta ao estado inicial do roadmap (itens pré-concluídos inclusos).
+- Persistência automática no `localStorage` do navegador — nenhum dado sai da sua máquina.
 
-## Como rodar
+## Rodando localmente
 
 ```bash
 npm install
-npm run dev      # abre em http://localhost:3000
-npm run build    # gera o build de produção em dist/
-npm run preview  # serve o build de produção localmente
+npm run dev
 ```
 
-## Estrutura
+Build de produção:
 
-```
-src/
-  App.jsx     # aplicação principal (dashboard, fases, filtros, anotações)
-  data.js     # roadmap completo por seções reais (5 fases)
-  index.css   # Tailwind v4 + scrollbar/estilos base
-  main.jsx    # bootstrap React
+```bash
+npm run build
+npm run preview
 ```
 
 ## Stack
 
 - React 19 + Vite 8
-- Tailwind CSS 4 (via plugin `@tailwindcss/vite`)
+- Tailwind CSS v4 (tema dark: `#0B0F19` / `#111827` / `#1F2937`, destaques em `#00ADD8` e `#10B981`)
 - lucide-react (ícones)
+- Sem backend: todo o estado vive no `localStorage`
