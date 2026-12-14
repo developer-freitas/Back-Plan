@@ -75,12 +75,14 @@ export const PHASES = [
   },
   {
     id: 'fase-5',
-    title: 'FASE 5: Projeto Vitrine Completo — Go + PostgreSQL + Redis + Docker',
-    goal: '~10.0h',
+    title: 'FASE 5: Projeto Vitrine — VagaCerta (Sistema de Reservas/Ingressos de Alta Concorrência)',
+    goal: '~16.0h',
     items: [
-      { id: 'f5i1', text: 'Criar API completa em Go + PostgreSQL + Redis rodando 100% via docker compose up (incluindo cache de leitura, rate limiting e controle de concorrência real com Postgres ACID + Lock Distribuído no Redis)', hours: 4.0, type: 'required' },
-      { id: 'f5i2', text: 'Documentar no README.md benchmarks reais comparando EXPLAIN ANALYZE (antes/depois dos índices no Postgres) e a queda de latência entre consulta no disco vs. cache no Redis', hours: 3.0, type: 'required' },
-      { id: 'f5i3', text: 'Configurar CI no GitHub Actions com testes automatizados passando, hospedar demo (Postgres + Redis Cloud) e publicar no LinkedIn/GitHub', hours: 3.0, type: 'required' },
+      { id: 'f5i1', text: 'VagaCerta (Infra & PostgreSQL): Subir Go + Postgres + Redis via docker compose up com migrations automáticas, constraints únicas, índices e SELECT ... FOR UPDATE', hours: 3.5, type: 'required' },
+      { id: 'f5i2', text: 'VagaCerta (Redis & Contenção): Implementar cache de eventos, decremento atômico via Lua Script, TTL de 5 min para reserva, Rate Limit e fila de espera (waiting room)', hours: 3.5, type: 'required' },
+      { id: 'f5i3', text: 'VagaCerta (Go Workers & Resiliência): API stateless com JWT, Idempotency-Key, workers de expiração/pagamento e Load Shedding (429/503 rápido sob saturação)', hours: 3.5, type: 'required' },
+      { id: 'f5i4', text: 'VagaCerta (Testes de Carga em Escala): Executar progressão (100 → 10k → 100k → 1M simulado distribuído) para 10 vagas comprovando zero overselling e medindo latência p95/p99', hours: 3.0, type: 'required' },
+      { id: 'f5i5', text: 'VagaCerta (Entrega & Vitrine): Configurar CI no GitHub Actions, logs estruturados, healthcheck e publicar README.md completo (diagrama de arquitetura, decisões técnicas e benchmarks) no GitHub/LinkedIn', hours: 2.5, type: 'required' },
     ],
   },
 ]

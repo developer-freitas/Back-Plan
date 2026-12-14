@@ -499,14 +499,15 @@ export default function App() {
             </span>
             <div>
               <h2 className="flex items-center gap-2 text-sm font-bold md:text-base">
-                Projeto Vitrine no GitHub
+                VagaCerta — Projeto Vitrine
                 <span className="rounded-full bg-[#10B981]/10 px-2 py-0.5 text-[10px] font-medium text-[#10B981]">
                   Portfólio de Contratação
                 </span>
               </h2>
               <p className="mt-0.5 text-[11px] text-gray-500">
-                API completa em Go + PostgreSQL + Redis rodando via docker compose up — cache, rate
-                limiting, lock distribuído, benchmarks EXPLAIN ANALYZE e CI no GitHub Actions
+                Sistema de reservas/ingressos de alta concorrência — docker compose up, decremento atômico
+                via Lua Script, waiting room, workers de expiração e testes de carga até 1M simulado comprovando
+                zero overselling
               </p>
             </div>
             <ExternalLink size={14} className="ml-auto shrink-0 text-gray-600" />
