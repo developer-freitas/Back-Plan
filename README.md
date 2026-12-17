@@ -10,11 +10,33 @@ Aplicação web em **React 19 + Vite + Tailwind CSS v4** para acompanhar um road
 | FASE 2 | SQL & PostgreSQL — Prática com Volume de Dados (Stephen Grider) | ~17.2h |
 | FASE 3 | Fundamentals of Database Engineering (Hussein Nasser) | ~20.0h |
 | FASE 4 | Golang Backend + Redis Cache/Concorrência + Fechamento Docker | ~41.9h |
-| FASE 5 | Projeto Vitrine — VagaCerta (Sistema de Reservas/Ingressos de Alta Concorrência) | ~16.0h |
+| FASE 5 | Projeto Vitrine — VagaCerta (Sistema de Reservas/Ingressos de Alta Concorrência) | ~18.0h |
 
 A FASE 4 segue a ordem lógica: **1º** código Go + Postgres → **2º** camada Redis (cache, locks distribuídos, mensageria) → **3º** empacotamento final Docker & CI.
 
-A FASE 5 é o projeto vitrine **VagaCerta**: infra Postgres + Redis com contenção (Lua Script, waiting room), Go workers com JWT/Idempotency-Key, testes de carga até 1M simulado comprovando zero overselling e entrega com CI, logs e README público.
+A FASE 5 é o projeto vitrine **VagaCerta**: sistema de reservas/ingressos de alta concorrência com modelo v1 de lote/vaga geral (assento numerado fica como evolução futura), contador atômico no Redis (`stock:evento = 10`) decrementado via Lua Script e PostgreSQL como fonte da verdade.
+
+### FASE 5 — VagaCerta (especificação revisada)
+
+**Marcos do projeto:**
+
+- **V1 — núcleo:** Redis Lua, PostgreSQL fonte da verdade, TTL de 5 minutos, reconciler de vagas fantasmas, testes em escada.
+- **V1.1:** Transactional Outbox (`outbox_events`: reserva e evento gravados na mesma transação no PostgreSQL; worker em Go publica depois com entrega at-least-once e consumidor idempotente), histórico de eventos append-only para auditoria (reserva criada, confirmada, expirada e estornada como registros imutáveis), Prometheus + Grafana e ADRs em `/docs/adr`.
+- **V2:** teste de falha simples (matar worker e derrubar Redis durante a rajada, provando reconciliação sem overselling) e matriz de contenção completa.
+
+**Matriz de carga (escala realista, mantendo as proporções):**
+
+| Cenário | Vagas × Tentativas | Duração / Observação |
+| --- | --- | --- |
+| Escada | 1k → 10k → 50k → 100k tentativas | registrar onde a latência degrada e o que saturou primeiro |
+| Principal | 10 × 100 mil | 30 s (~3.300 req/s) |
+| Pico | 10 × 30 mil | 10 s |
+| Contenção média | 100 × 100 mil | — |
+| Vazão | 10 mil × 100 mil | 30 s — ~330 escritas/s no PostgreSQL, ~1.000 inserções/s contando histórico de eventos e outbox; as outras 90 mil tentativas são rejeitadas no Redis |
+
+Auditoria ao final de cada rodada: reservas ativas ≤ vagas; nenhuma reserva duplicada por usuário/evento; todo hold expirado devolveu a vaga exatamente uma vez; zero overselling.
+
+**Fora do escopo agora:** OpenTelemetry/Jaeger, cenário de 1 milhão de vagas e 1 milhão de requisições locais (em 10s seriam 100 mil req/s, gargalando rede, portas efêmeras, CPU do gerador e descritores de arquivo antes da API — o 1M fica como arquitetura distribuída documentada), circuit breaker formal e assento numerado.
 
 ## Funcionalidades
 

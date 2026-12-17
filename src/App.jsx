@@ -505,9 +505,10 @@ export default function App() {
                 </span>
               </h2>
               <p className="mt-0.5 text-[11px] text-gray-500">
-                Sistema de reservas/ingressos de alta concorrência — docker compose up, decremento atômico
-                via Lua Script, waiting room, workers de expiração e testes de carga até 1M simulado comprovando
-                zero overselling
+                Sistema de reservas/ingressos de alta concorrência — lote/vaga geral com contador atômico
+                no Redis via Lua Script, PostgreSQL como fonte da verdade, Transactional Outbox + histórico de
+                eventos append-only, Prometheus/Grafana, ADRs e matriz de carga realista (até 100 mil
+                tentativas, ~3.300 req/s) comprovando zero overselling
               </p>
             </div>
             <ExternalLink size={14} className="ml-auto shrink-0 text-gray-600" />

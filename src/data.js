@@ -76,13 +76,14 @@ export const PHASES = [
   {
     id: 'fase-5',
     title: 'FASE 5: Projeto Vitrine — VagaCerta (Sistema de Reservas/Ingressos de Alta Concorrência)',
-    goal: '~16.0h',
+    goal: '~18.0h',
+    note: 'Modelo v1: lote/vaga geral, sem assento numerado (evolução futura). Fora do escopo agora: OpenTelemetry/Jaeger, cenário de 1M de vagas, 1M de requisições locais (1M fica como arquitetura distribuída documentada) e circuit breaker formal. Marcos: V1 núcleo → V1.1 outbox + eventos + observabilidade + ADRs → V2 teste de falha + matriz de contenção completa',
     items: [
-      { id: 'f5i1', text: 'VagaCerta (Infra & PostgreSQL): Subir Go + Postgres + Redis via docker compose up com migrations automáticas, constraints únicas, índices e SELECT ... FOR UPDATE', hours: 3.5, type: 'required' },
-      { id: 'f5i2', text: 'VagaCerta (Redis & Contenção): Implementar cache de eventos, decremento atômico via Lua Script, TTL de 5 min para reserva, Rate Limit e fila de espera (waiting room)', hours: 3.5, type: 'required' },
-      { id: 'f5i3', text: 'VagaCerta (Go Workers & Resiliência): API stateless com JWT, Idempotency-Key, workers de expiração/pagamento e Load Shedding (429/503 rápido sob saturação)', hours: 3.5, type: 'required' },
-      { id: 'f5i4', text: 'VagaCerta (Testes de Carga em Escala): Executar progressão (100 → 10k → 100k → 1M simulado distribuído) para 10 vagas comprovando zero overselling e medindo latência p95/p99', hours: 3.0, type: 'required' },
-      { id: 'f5i5', text: 'VagaCerta (Entrega & Vitrine): Configurar CI no GitHub Actions, logs estruturados, healthcheck e publicar README.md completo (diagrama de arquitetura, decisões técnicas e benchmarks) no GitHub/LinkedIn', hours: 2.5, type: 'required' },
+      { id: 'f5i1', text: 'VagaCerta V1 (Infra & PostgreSQL): docker compose up (Go + Postgres + Redis) com migrations automáticas, constraints únicas, índices e SELECT ... FOR UPDATE; histórico de eventos append-only (reserva criada, confirmada, expirada e estornada) e reconciler de vagas fantasmas, com PostgreSQL como fonte da verdade', hours: 4.0, type: 'required' },
+      { id: 'f5i2', text: 'VagaCerta V1 (Redis & Contenção): cache de eventos com contador stock:evento = 10 decrementado atomicamente via Lua Script, TTL de 5 min para reserva, Rate Limit e fila de espera (waiting room) — modelo v1 de lote/vaga geral, sem assento numerado', hours: 3.5, type: 'required' },
+      { id: 'f5i3', text: 'VagaCerta V1/V1.1 (Go Workers & Resiliência): API stateless com JWT, Idempotency-Key, Transactional Outbox (outbox_events: reserva e evento gravados na mesma transação no PostgreSQL, worker em Go publica depois com entrega at-least-once e consumidor idempotente), workers de expiração/pagamento e Load Shedding (429/503)', hours: 4.0, type: 'required' },
+      { id: 'f5i4', text: 'VagaCerta V2 (Testes de Carga & Falha): matriz revisada — escada 1k → 10k → 50k → 100k registrando onde a latência degrada, cenários principal (10 vagas × 100 mil em 30s, ~3.300 req/s), pico (10 × 30 mil em 10s), contenção média (100 × 100 mil) e vazão (10 mil × 100 mil, escrita real no PostgreSQL); teste de falha simples (matar worker e derrubar Redis na rajada) provando reconciliação sem overselling; auditoria ao final de cada rodada (reservas ativas ≤ vagas, sem duplicata por usuário/evento, hold expirado devolveu vaga exatamente uma vez); 1M fica como arquitetura distribuída documentada', hours: 3.5, type: 'required' },
+      { id: 'f5i5', text: 'VagaCerta V1.1 (Entrega & Vitrine): Prometheus + Grafana simples (latência p50/p95/p99, rejeições 429/503, goroutines e pool do PostgreSQL), ADRs em /docs/adr (Lua no Redis, pessimistic vs optimistic locking, load shedding), CI no GitHub Actions, logs estruturados, healthcheck e README.md completo publicado (GitHub/LinkedIn)', hours: 3.0, type: 'required' },
     ],
   },
 ]
